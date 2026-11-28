@@ -2,7 +2,7 @@
 export type Skill = { name: string; used?: string[] };
 export const skills: { group: string; color: string; items: Skill[] }[] = [
   { group: 'Programming', color: '#315BCE', items: [
-    { name: 'Python', used: ['uncertaface', 'graphtango', 'panic-engine', 'sentinel', 'trademind', 'niriksh'] },
+    { name: 'Python', used: ['uncertaface', 'graphtango', 'panic-engine', 'sentinel', 'trademind', 'niriksh', 'syncsound'] },
     { name: 'Java' }, { name: 'C' }, { name: 'SQL', used: ['panic-engine'] },
   ] },
   { group: 'AI and Data', color: '#A88AE8', items: [
@@ -11,7 +11,7 @@ export const skills: { group: string; color: string; items: Skill[] }[] = [
     { name: 'Pandas', used: ['trademind'] }, { name: 'NumPy', used: ['trademind'] }, { name: 'Matplotlib' },
   ] },
   { group: 'Engineering', color: '#FFD45C', items: [
-    { name: 'Git / GitHub', used: ['uncertaface', 'graphtango', 'panic-engine', 'sentinel', 'niriksh', 'trademind'] },
+    { name: 'Git / GitHub', used: ['uncertaface', 'graphtango', 'panic-engine', 'sentinel', 'niriksh', 'trademind', 'syncsound'] },
     { name: 'Streamlit', used: ['sentinel', 'panic-engine', 'niriksh'] },
     { name: 'Software Development' }, { name: 'Graph Databases' },
     { name: 'OOP and DSA' }, { name: 'Linux / WSL' }, { name: 'MATLAB' }, { name: 'VS Code' },
