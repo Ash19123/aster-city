@@ -1,0 +1,126 @@
+/**
+ * Add a project by appending one object here. The research tower / workshop,
+ * dossiers, terminal, badges and constellation update automatically.
+ * Any text containing "[Add this]" renders as a visible placeholder.
+ */
+import { PLACEHOLDER as P } from './profile';
+
+export type Project = {
+  id: string; title: string; hall: 'research' | 'workshop'; category: string; color: string;
+  oneLine: string; status: string; problem: string; motivation: string; tech: string[];
+  architecture: string[]; implementation: string[]; challenges: string[]; results: string[];
+  shots: { src: string; alt: string }[]; github?: string; demo?: string;
+  docs?: { label: string; url: string }[]; extra?: { label: string; value: string }[];
+};
+
+export const projects: Project[] = [
+  {
+    id: 'uncertaface', title: 'UNCERTAFACE', hall: 'research', category: 'Research / 3D deep learning', color: '#A88AE8',
+    oneLine: 'Uncertainty-aware 3D facial reconstruction from incomplete cranial geometry.',
+    status: 'Ongoing. Early research prototype.',
+    problem: 'Given a partial, noisy skull point cloud, predict a face surface and say how sure the model is about every vertex.',
+    motivation: 'A single confident-looking face hides how little an incomplete skull may actually determine.',
+    tech: ['Python', 'PyTorch', 'PointNet / PointNet++', 'Conformal calibration', 'Deep ensembles'],
+    architecture: ['Masked PointNet / PointNet++ encoder over the skull point cloud', 'Template decoder (about 600 vertices) with a bounded Gaussian head in millimetres', 'Split conformal calibration of the predicted intervals'],
+    implementation: ['Real skull loading, cleaning and alignment (MUG500+ CT-derived meshes)', 'Observation simulation: 5 occlusion patterns and 4 severity bins', 'Leakage-free train / validation / calibration / test splits, with 150+ tests'],
+    challenges: ['The faces are synthetic (assumed soft-tissue thickness), so this is not a forensic or identification tool.', 'Under 6-10% deformation of the input skull, error rises to 9-13 mm while predicted uncertainty barely moves.'],
+    results: ['Held-out vertex RMSE 5.86 mm vs 8.11 mm mean-face baseline (6 test skulls, errors against synthetic faces)', 'Conformal calibration brings 90% intervals to 91% coverage', 'Small dataset (60 skulls), so every number has wide uncertainty'],
+    shots: [{ src: 'shots/uncertaface-gallery.png', alt: 'Real anonymised skulls with synthetic faces. Skull data: Li et al. 2021, MUG500+, CC BY 4.0.' }],
+    github: 'https://github.com/Ash19123/UNCERTAFACE',
+    extra: [{ label: 'Publications / preprints', value: `${P}: link when public` }, { label: 'Data credit', value: 'MUG500+, Li et al. 2021, CC BY 4.0. Faces are synthetic.' }],
+  },
+  {
+    id: 'pffr', title: 'PFFR', hall: 'research', category: 'Early research direction', color: '#FFD45C',
+    oneLine: 'Physics-Driven Forensic Facial Reconstruction.',
+    status: 'Early research direction. It evolved into UNCERTAFACE.',
+    problem: 'Reconstructing facial appearance from skeletal remains.',
+    motivation: 'The potential of computational methods to contribute to forensic identification, particularly where conventional identification methods may be limited.',
+    tech: ['Learned facial reconstruction', 'Anatomical and biomechanical constraints', 'Optimisation'],
+    architecture: ['Proposed: extract geometric information from skull data', 'Proposed: generate candidate facial reconstructions', 'Proposed: incorporate anatomical relationships and tissue-depth constraints', 'Proposed: refine the output through an optimisation framework'],
+    implementation: ['Explored combining learned facial reconstruction with anatomical and biomechanical constraints.', 'UNCERTAFACE, which followed, focuses on reconstructing facial soft tissue from incomplete skull information while estimating calibrated uncertainty in the surface.'],
+    challenges: ['Establishing a scientifically defensible physics-based formulation.', 'Anatomical information alone is not enough to call a method physics-driven: the biomechanical assumptions and their validation need much deeper investigation.'],
+    results: [], shots: [],
+  },
+  {
+    id: 'graphtango', title: 'GraphTango', hall: 'research', category: 'Research implementation / graph processing', color: '#315BCE',
+    oneLine: 'An educational Python implementation of a hybrid format for streaming graph updates.',
+    status: 'Functional teaching prototype.',
+    problem: 'Streaming graphs need fast edge updates and fast traversal, but vertex degrees differ enormously.',
+    motivation: 'Understand a published data structure by building it. Based on Ahmed, Siddique & Skadron, IJPP 52 (2024).',
+    tech: ['Python (standard library)', 'Graph algorithms', 'SNAP datasets'],
+    architecture: ['Type 1: low-degree vertex, small inline-style list', 'Type 2: medium degree, linear-search list', 'Type 3: high degree, list plus a destination-to-position dictionary', 'Thresholds TH0=7 and TH1=32, as in the paper'],
+    implementation: ['Insertion with duplicate check; deletion with swap-with-last compaction', 'BFS, PageRank, Dijkstra shortest paths and connected components', 'SNAP downloader and batch insertion benchmark'],
+    challenges: ['Python cannot reproduce the C++ cache layout, lock-free memory pool or 12-core execution, so throughput is not comparable with the paper.'],
+    results: [], shots: [], github: 'https://github.com/Ash19123/GraphTango',
+    docs: [{ label: 'Original paper (by its authors)', url: 'https://doi.org/10.1007/s10766-024-00768-x' }],
+    extra: [{ label: 'Datasets', value: 'Orkut, LiveJournal, Wiki-topcats, Wiki-talk (SNAP)' }, { label: 'Team contribution', value: `${P}: your part and your teammates' parts` }, { label: 'Experiment results', value: `${P}: your verified benchmark numbers` }],
+  },
+  {
+    id: 'panic-engine', title: 'Panic Engine', hall: 'research', category: 'Simulation / evacuation and alerting', color: '#F04444',
+    oneLine: 'Agent-based simulation of pedestrian evacuation: warning time, alert reach and route choice.',
+    status: 'Educational simulation and preliminary decision-support prototype. Not validated against real evacuations.',
+    problem: 'When everyone is alerted at once they pick the same roads. How should people be routed, and how much warning is needed?',
+    motivation: 'Compare routing strategies on identical crowds under explicit, documented assumptions.',
+    tech: ['Python', 'NetworkX', 'OSMnx / OpenStreetMap', 'SQLite', 'Streamlit', 'deck.gl'],
+    architecture: ['Road graph from OpenStreetMap, with a synthetic fallback', 'Timestep engine with an agent state machine and edge capacity', '18-table SQLite store analysed with SQL', 'Dashboard with 3D replay and a phone view'],
+    implementation: ['Three routing policies: shortest path, congestion-aware, load-balanced', 'Alert channels: phone, siren and neighbour relay', 'Counterfactual lab and nine integrity checks'],
+    challenges: ['No spill-back, social forces or panic behaviour are modelled.', 'Speeds, capacities and delays are assumptions, and results are sensitive to them.'],
+    results: ['Campus map drill, 180 s warning: 93.5% to 94.2% reached safety across the three strategies (250 agents, 10 seeds)', 'Caught in the blast: about 21% at 60 s warning, about 6% at 180 s, 0% at 300 s', 'These compare strategies inside the model. They do not predict a real emergency.'],
+    shots: [{ src: 'shots/panic-engine.jpg', alt: 'Panic Engine 3D replay' }],
+    github: 'https://github.com/Ash19123/panic-engine', demo: 'https://ash19123.github.io/panic-engine/',
+    extra: [{ label: 'Research paper', value: `${P}: venue and acceptance status, if any` }],
+  },
+  {
+    id: 'sentinel', title: 'SENTINEL', hall: 'workshop', category: 'IoT security', color: '#F04444',
+    oneLine: 'A lightweight IoT network anomaly detector, measured on real hardware.',
+    status: 'Course project, Introduction to Computer Networks (22AIE204).',
+    problem: 'Small IoT devices rarely tell you when their network behaviour changes.',
+    motivation: 'Learn normal traffic only, so no attack examples are needed, and measure detection instead of claiming it.',
+    tech: ['Python', 'Isolation Forest', 'Wireshark / tshark', 'Streamlit', 'ESP32'],
+    architecture: ['ESP32 posts to a laptop gateway every 2 s', 'tshark captures packets; 5 s windows become five features', 'Isolation Forest plus a range check scores each window', 'Dashboard and device LEDs show the state'],
+    implementation: ['About four minutes of baseline learning', 'Two flagged windows in a row raise an alert', 'A button sends a controlled burst to measure time to detect'],
+    challenges: ['Isolation Forest alone caught only 20 of 40 bursts, so a range check was added.', 'Tested with one device, one room and one kind of burst.', 'The prototype uses plain HTTP without authentication.'],
+    results: ['40 of 40 commanded bursts detected', 'Median time to detect 2.0 s', '0 false alarms in 74 minutes of normal traffic'],
+    shots: [{ src: 'shots/sentinel-dashboard.png', alt: 'SENTINEL dashboard during a traffic burst' }, { src: 'shots/sentinel-architecture.png', alt: 'SENTINEL architecture diagram' }],
+    github: 'https://github.com/Ash19123/SENTINEL',
+  },
+  {
+    id: 'niriksh', title: 'NIRIKSH', hall: 'workshop', category: 'Search / compliance assistant', color: '#A88AE8',
+    oneLine: 'An AI-powered BIS Standards Recommendation and Compliance Assistant, built with team ByteMinds.',
+    status: '',
+    problem: 'Navigating BIS standards, Quality Control Orders (QCOs) and technical tender documents is complicated and time-consuming.',
+    motivation: 'Let people ask technical or tender-related questions in natural language, find the relevant Indian Standards, understand compliance requirements and reach supporting technical information.',
+    tech: ['Python', 'LanceDB vector search', 'BM25-style lexical search', 'Sentence-Transformers', 'Normative reference graph', 'Streamlit', 'Ollama'],
+    architecture: ['Hybrid Graph-RAG approach: graph-linked standards combined with vector search', 'Vernacular normaliser for the incoming query, with an optional local LLM guardrail', 'Weighted fusion of dense semantic and lexical search results', 'Results enriched with standard currency, related test methods and QCO requirements'],
+    implementation: ['Hindi, Telugu, Tamil, Bengali and Hinglish query handling', 'Tracks superseded standards and amendments', 'Generates tender clauses and QA checklists with PDF / DOCX export', 'Broader vision: deeper Indian-language support and integration with platforms such as GeM'],
+    challenges: [], results: ['The expected standard appeared in the top 3 for all 10 queries of the public benchmark set (saved results in the repository)'], shots: [],
+    github: 'https://github.com/mannank77/BYTEMINDS',
+    extra: [{ label: 'Team', value: 'ByteMinds' }],
+  },
+  {
+    id: 'trademind', title: 'TradeMind', hall: 'workshop', category: 'Machine learning / financial time series', color: '#FFD45C',
+    oneLine: 'A machine-learning stock-market analysis project built on historical data and technical indicators.',
+    status: 'Still in progress.',
+    problem: 'Can historical market data and technical indicators help identify patterns in financial markets?',
+    motivation: 'To explore how those patterns can be found, while keeping the data honest and the evaluation realistic.',
+    tech: ['Python', 'pandas', 'NumPy', 'scikit-learn', 'Technical indicators'],
+    architecture: ['Historical candlestick data', 'Feature engineering: indicators and market structure', 'Model training and evaluation'],
+    implementation: ['Features include RSI, MACD, Bollinger Bands, returns, support and resistance levels, and higher-high / lower-low patterns', 'Market-context features rebuilt chronologically from the previous 50 candles', 'Dataset regenerated and model retrained after the correction'],
+    challenges: ['Future-data leakage in the feature-engineering pipeline. Fixing it meant no future information could influence the model.', 'Lesson: data integrity and realistic evaluation matter, especially with financial time series.'],
+    results: ['Reported accuracy: 44.59% before the leakage correction, 44.12% after it'], shots: [],
+    github: 'https://github.com/Ash19123/TradeMind-AI',
+  },
+  {
+    id: 'reflex', title: 'REFLEX', hall: 'workshop', category: 'Computer vision / safety', color: '#315BCE',
+    oneLine: 'An AI-powered drone surveillance and safety system.',
+    status: 'Prototype. Tested with simulated drone footage, not yet deployed on a physical drone.',
+    problem: 'How can computer vision and anomaly detection improve surveillance and safety?',
+    motivation: "The potential of intelligent surveillance to contribute to women's safety and to help identify potentially concerning situations.",
+    tech: ['YOLOv8', 'Object detection', 'Anomaly detection', 'Computer vision'],
+    architecture: ['Drone footage (simulated)', 'YOLOv8 object detection', 'Anomaly-detection component to explore unusual activities or situations'],
+    implementation: ['Implemented the object-detection and anomaly-detection components', 'Explored how the two can work together in one surveillance pipeline', 'Future work: physical drone integration and further real-world testing'],
+    challenges: ['Applying AI to real-world safety scenarios.'], results: [], shots: [],
+    github: 'https://github.com/Ash19123/REFLEX-Safety-System',
+    extra: [{ label: 'Team', value: 'Individual project' }],
+  },
+];
